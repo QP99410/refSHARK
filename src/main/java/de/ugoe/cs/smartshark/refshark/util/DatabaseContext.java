@@ -59,7 +59,7 @@ public class DatabaseContext {
    * Initializes the instance with commit specific information.
    */
   private void init() {
-    final List<VCSSystem> vcs = datastore.createQuery(VCSSystem.class)
+    final List<VCSSystem> vcs = new org.mongodb.morphia.query.QueryImpl<VCSSystem>(VCSSystem.class, datastore.getDB().getCollection("v_c_s_system"), datastore)
         .field("url").equal(Parameter.getInstance().getUrl())
         .asList();
     if (vcs.size() != 1) {
@@ -117,10 +117,11 @@ public class DatabaseContext {
    * @return The commit represented by the given revision hash.
    */
   public Commit findCommit(String hash) {
-    Query<Commit> commitQuery = datastore.find(Commit.class);
+    org.mongodb.morphia.query.Query<Commit> commitQuery = datastore.find(Commit.class);
+    commitQuery.disableValidation();
     commitQuery.and(
         commitQuery.criteria("revision_hash").equal(hash),
-        commitQuery.criteria("vcs_system_id").equal(getVcSystem().getId())
+        commitQuery.criteria("vcs_system_ids").equal(getVcSystem().getId())
     );
     final List<Commit> commits = commitQuery.asList();
 
